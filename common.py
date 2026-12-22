@@ -1,4 +1,3 @@
-"""Fungsi bersama untuk coordinator, worker, dan benchmark."""
 import json
 import os
 import socket
@@ -8,12 +7,6 @@ from multiprocessing import Pool
 
 
 def check_service(task):
-    """Periksa satu pasangan host:port. Dijalankan oleh satu proses (atau oleh worker
-    secara berurutan pada mode sequential).
-
-    Field opsional `delay_ms` menambah jeda buatan sebelum koneksi untuk mensimulasikan
-    latensi jaringan pada beban kerja benchmark. Jeda ikut dihitung di response time.
-    """
     host = task["host"]
     port = int(task["port"])
     timeout = float(task.get("timeout", 2))
@@ -53,12 +46,10 @@ def check_service(task):
 
 
 def run_sequential(tasks):
-    """Mode sequential: satu proses memeriksa semua target satu per satu."""
     return [check_service(t) for t in tasks]
 
 
 def run_parallel(tasks, processes):
-    """Mode parallel: process pool. Pool selalu ditutup dan di-join setelah selesai."""
     pool = Pool(processes=processes)
     try:
         return pool.map(check_service, tasks)
@@ -68,7 +59,6 @@ def run_parallel(tasks, processes):
 
 
 def send_json(wfile, obj):
-    """Kirim satu pesan JSON dalam satu baris."""
     wfile.write(json.dumps(obj) + "\n")
     wfile.flush()
 
