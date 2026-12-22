@@ -1,8 +1,3 @@
-"""Worker: menerima target dari coordinator, memeriksanya (sequential atau dengan
-process pool), lalu mengirim hasilnya kembali.
-
-Contoh: python worker.py --port 5001 --name Worker-1
-"""
 import argparse
 import socket
 import time
@@ -13,7 +8,6 @@ MODES = ("sequential", "parallel")
 
 
 def valid_task(msg):
-    """Validasi pesan CHECK_SERVICE. Return None jika valid, atau teks alasan."""
     host = msg.get("host")
     if not isinstance(host, str) or not host:
         return "host harus teks tidak kosong"
@@ -27,7 +21,6 @@ def valid_task(msg):
 
 
 def handle_connection(conn, name):
-    """Layani satu koneksi coordinator. Return True jika STOP diterima."""
     tasks = []
     rfile = conn.makefile("r", encoding="utf-8", newline="\n")
     wfile = conn.makefile("w", encoding="utf-8", newline="\n")
