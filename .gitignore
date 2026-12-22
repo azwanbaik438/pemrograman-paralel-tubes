@@ -1,0 +1,5 @@
+﻿targets.json
+__pycache__/
+*.pyc
+*.log
+benchmark_results.csv
