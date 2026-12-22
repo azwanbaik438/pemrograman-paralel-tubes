@@ -1,15 +1,3 @@
-"""Benchmark kinerja pada SATU worker: sequential (p=1) vs parallel (p=2, 4, ...).
-
-Skrip ini mandiri: ia menjalankan satu worker lokal, membuat beban kerja yang sama
-untuk semua konfigurasi, mengulang tiap konfigurasi beberapa kali, lalu mencetak
-tabel Mode | Worker | Proses | Waktu | Speedup | Efficiency, dan menyimpan
-benchmark_results.csv (semua pengulangan) serta benchmark_summary.md (tabel akhir).
-
-Contoh:
-  python benchmark.py                          # beban bawaan: 200 target, jeda 20 ms
-  python benchmark.py --repeat 5 --processes 2,4
-  python benchmark.py --targets targets.json   # pakai daftar target sendiri
-"""
 import argparse
 import csv
 import os
@@ -27,7 +15,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def start_listeners(n):
-    """Buka n port lokal yang menerima koneksi (target berstatus OPEN)."""
     socks = []
     for _ in range(n):
         s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -47,7 +34,6 @@ def start_listeners(n):
 
 
 def make_workload(count, delay_ms, timeout, open_ports):
-    """Target OPEN di localhost, dengan jeda buatan (latensi)."""
     ports = open_ports  # port CLOSED di localhost Windows butuh ~2 detik per cek, jadi tidak dipakai di beban benchmark
     return [{"command": "CHECK_SERVICE", "id": i, "host": "127.0.0.1",
              "port": ports[i % len(ports)], "timeout": timeout, "delay_ms": delay_ms}
@@ -65,7 +51,6 @@ def wait_port(port, tries=50):
 
 
 def measure(addr, tasks, ps, repeat):
-    """Jalankan semua konfigurasi. Return (baris_mentah, ringkasan, konsisten)."""
     run_distributed([addr], tasks, "parallel", 2)              # pemanasan, tidak dihitung
     raw, summary, base, all_ok = [], [], None, True
     for mode, p in [("sequential", 1)] + [("parallel", p) for p in ps]:
