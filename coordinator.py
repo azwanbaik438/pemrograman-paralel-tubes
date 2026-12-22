@@ -1,11 +1,3 @@
-"""Coordinator: membaca target, membaginya ke worker, mengumpulkan hasil,
-mencetak laporan, lalu mengirim STOP.
-
-Contoh:
-  python coordinator.py --mode parallel --processes 2
-  python coordinator.py --mode sequential
-  python coordinator.py --mode compare --processes 4     # bandingkan kedua mode
-"""
 import argparse
 import csv
 import json
@@ -20,7 +12,6 @@ from common import read_json, send_json
 
 # ---------------------------------------------------------------- target
 def load_targets(path, timeout):
-    """Baca dan validasi daftar target. Target tidak valid dilewati dengan peringatan."""
     with open(path, encoding="utf-8") as f:
         raw = json.load(f)
     if not isinstance(raw, list):
@@ -49,7 +40,6 @@ def load_targets(path, timeout):
 
 # ---------------------------------------------------------------- jaringan
 def _talk_to_worker(addr, tasks, mode, processes, results, summaries, lock):
-    """Kirim satu paket pekerjaan ke satu worker. Return True jika berhasil penuh."""
     host, port = addr.rsplit(":", 1)
     io_timeout = 30 + len(tasks) * max(float(t.get("timeout", 2)) for t in tasks)
     try:
@@ -85,9 +75,6 @@ def _talk_to_worker(addr, tasks, mode, processes, results, summaries, lock):
 
 
 def run_distributed(workers, tasks, mode="parallel", processes=2):
-    """Bagi target ke worker, kumpulkan hasil. Jika ada worker gagal, target yang belum
-    selesai dikirim ulang (sekali) ke worker yang masih hidup.
-    Return dict: results, summaries, elapsed, failed, pending."""
     t0 = time.perf_counter()
     results, summaries, lock = [], [], threading.Lock()
     pending, alive, failed = list(tasks), list(workers), []
@@ -122,7 +109,6 @@ def run_distributed(workers, tasks, mode="parallel", processes=2):
 
 
 def stop_workers(workers):
-    """Kirim STOP ke setiap worker. Kesalahan koneksi hanya dicatat."""
     for addr in workers:
         host, port = addr.rsplit(":", 1)
         try:
@@ -140,7 +126,6 @@ def status_by_id(results):
 
 
 def consistent(res_a, res_b):
-    """Hasil dua mode konsisten jika status tiap target sama. Return daftar id berbeda."""
     a, b = status_by_id(res_a), status_by_id(res_b)
     return sorted(i for i in set(a) | set(b) if a.get(i) != b.get(i))
 
